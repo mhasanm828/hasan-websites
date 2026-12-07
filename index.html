@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>আমার ওয়েবসাইটগুলো</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6f3; --card:#ffffff; --ink:#17211a; --muted:#5b6a5f;
+  --line:#dde5dc; --brand:#0c6b3f; --brand-ink:#ffffff; --soft:#e8f2ea;
+  --accent:#b7791f; --chip:#eef3ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101511;--card:#1a211b;--ink:#eef4ee;--muted:#a7b5a9;--line:#2c382d;
+  --brand:#2ea36a;--brand-ink:#08130c;--soft:#1e2e22;--accent:#e0aa4e;--chip:#232d24;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Hind Siliguri",system-ui,sans-serif;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 18px 56px}
+h1{font-size:clamp(28px,5vw,42px);margin:0 0 6px;line-height:1.2}
+.sub{color:var(--muted);margin:0 0 22px;font-size:17px}
+.sub b{color:var(--brand)}
+.toolbar{position:sticky;top:0;z-index:5;background:var(--bg);
+  padding:10px 0 14px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.search{width:100%;min-height:48px;padding:12px 16px;font:inherit;font-size:16px;
+  border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.filters button{min-height:40px;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer;
+  border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink)}
+.filters button.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:20px;display:flex;flex-direction:column;gap:8px}
+.tag{align-self:flex-start;background:var(--chip);color:var(--brand);
+  font-size:13px;font-weight:700;padding:3px 11px;border-radius:999px}
+.card h2{margin:0;font-size:21px;line-height:1.3}
+.desc{margin:0;color:var(--muted);font-size:15.5px}
+.url{font-size:13.5px;color:var(--accent);word-break:break-all;font-weight:600}
+.actions{display:flex;gap:10px;margin-top:auto;padding-top:10px}
+.actions a,.actions button{flex:1;min-height:46px;display:inline-flex;align-items:center;
+  justify-content:center;gap:6px;font:inherit;font-weight:700;font-size:16px;
+  border-radius:11px;cursor:pointer;text-decoration:none;padding:10px 8px}
+.open{background:var(--brand);color:var(--brand-ink);border:1.5px solid var(--brand)}
+.details-btn{background:var(--soft);color:var(--brand);border:1.5px solid var(--line)}
+.details{display:none;border-top:1px dashed var(--line);padding-top:12px;font-size:15px}
+.details.show{display:block}
+.details p{margin:0 0 8px}
+.details ul{margin:0;padding-left:20px;color:var(--muted)}
+.details a{color:var(--brand);font-weight:600;word-break:break-all}
+.empty{display:none;text-align:center;color:var(--muted);padding:48px 0;font-size:17px}
+footer{margin-top:36px;color:var(--muted);font-size:14.5px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>আমার ওয়েবসাইটগুলো</h1>
+  <p class="sub">এ পর্যন্ত বানানো ওয়েবসাইট ও টুলের লিংক — মোট <b id="count"></b>টি কার্ড। প্রতিটা কার্ডে <b>বিস্তারিত</b> বাটনে ক্লিক করলে ওই সাইটের বিবরণ দেখা যাবে।</p>
+
+  <div class="toolbar">
+    <input class="search" id="search" type="search" placeholder="সাইটের নাম বা লিংক খুঁজুন…" aria-label="সাইট খুঁজুন">
+    <div class="filters" id="filters"></div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty">কোনো সাইট পাওয়া যায়নি। অন্য নাম দিয়ে খুঁজুন।</p>
+  <footer>MD Hasan Mahmud — সব লিংক এক জায়গায়</footer>
+</div>
+
+<script>
+var SITES = [
+/* প্রধান */
+{n:"Hasans Web",c:"প্রধান",u:"https://hasans-web.vercel.app/",d:"সব টুলস এক জায়গায় — মূল হাব ওয়েবসাইট।",
+ x:"Next.js দিয়ে বানানো প্রধান পোর্টাল। বোর্ড রেজাল্ট, পাসপোর্ট ছবি, ইমেজ রিসাইজ, ইমেজ-টু-PDF, PDF মার্জসহ ১২টি পাবলিক টুল এখানে আছে।",
+ extra:[["জবস পেজ","https://hasans-web.vercel.app/jobs"],["বোর্ড রেজাল্ট টুল","https://hasans-web.vercel.app/tools/board-result"]]},
+{n:"পোর্টফোলিও",c:"প্রধান",u:"https://mhasanm828.vercel.app",d:"আমার ব্যক্তিগত পোর্টফোলিও ওয়েবসাইট।",
+ x:"ওয়েব ডেভেলপার ও ডিজিটাল মার্কেটিং স্পেশালিস্ট হিসেবে পরিচিতি, কাজ ও প্রজেক্টের তালিকা।"},
+{n:"Hasan Tools Dashboard",c:"প্রধান",u:"https://hasan-tools-dashboard.vercel.app",d:"সব টুলের ড্যাশবোর্ড।",
+ x:"এক পেজ থেকে বিভিন্ন টুলে যাওয়ার ড্যাশবোর্ড; Facebook পেজে পোস্ট করার সুবিধাসহ।"},
+
+/* বিএম কলেজ */
+{n:"মার্কেটিং ডিপার্টমেন্ট — BM College",c:"বিএম কলেজ",u:"https://marketing-department-bmc.vercel.app",d:"সরকারি ব্রজমোহন কলেজের মার্কেটিং বিভাগের ওয়েবসাইট।",
+ x:"Next.js 14 দিয়ে বানানো বিভাগীয় ওয়েবসাইট — শিক্ষক, নোটিশ ও বিভাগের তথ্য।",
+ extra:[["বিকল্প ডোমেইন","http://marketing-department.bmcollege.site/"]]},
+{n:"Marketing Fest",c:"বিএম কলেজ",u:"https://marketing-fest.bmcollege.site",d:"মার্কেটিং ফেস্ট ও পিঠাভার্সের অফিসিয়াল সাইট।",
+ x:"BM College Marketing Fest-এর ওয়েবসাইট — ইভেন্টের তথ্য, রেজিস্ট্রেশন ও আপডেট।"},
+{n:"BMCCC — ক্যারিয়ার ক্লাব",c:"বিএম কলেজ",u:"https://bmccc.vercel.app/",d:"Govt. BM College Career Club-এর ওয়েবসাইট।",
+ x:"ক্লাবের কমিটি, সদস্য রেজিস্ট্রেশন ও কার্যক্রমের তথ্য।",
+ extra:[["bmccc.bmcollege.site","https://bmccc.bmcollege.site/"],["কমিটি","https://bmccc.vercel.app/committee"],["সদস্য রেজিস্ট্রেশন","https://bmccc.vercel.app/membership-register"]]},
+{n:"BM College আবেদন ফরম",c:"বিএম কলেজ",u:"https://mhasanm828.github.io/bm-college-application-forms/",d:"কলেজের ৯টি আবেদন ফরম — পূরণ করে PDF ডাউনলোড।",
+ x:"ভর্তি বাতিল, টিসি, মার্কশিট, ডুপ্লিকেট রেজিস্ট্রেশন, ডুপ্লিকেট এডমিট, অঙ্গীকারনামা, দরিদ্র তহবিল, উপবৃত্তিসহ ৯টি ফরম। পূরণ করলে A4 প্রিভিউ ও PDF ডাউনলোড হয়।"},
+{n:"দরিদ্র তহবিল ফরম",c:"বিএম কলেজ",u:"https://mhasanm828.github.io/bm-college-poor-fund-form/",d:"দরিদ্র তহবিল থেকে আর্থিক সাহায্যের আবেদন ফরম।",
+ x:"আলাদা একক ফরমের পেজ — পূরণ করে প্রিন্ট/PDF করার জন্য।"},
+{n:"NU Today ফটো ফ্রেম",c:"বিএম কলেজ",u:"https://nutoday.vercel.app/110ccr/",d:"NU Today-এর ফটো ফ্রেম টুল।",
+ x:"কারমাইকেল কলেজের ১১০তম প্রতিষ্ঠাবার্ষিকীর ফটো ফ্রেমসহ NU Today-এর ফ্রেম পেজ।",
+ extra:[["আরেকটি ফ্রেম","https://nutoday.vercel.app/150rc/"]]},
+
+/* ভর্তি ও রেজাল্ট */
+{n:"BM College ভর্তি — Honours 2025-26",c:"ভর্তি ও রেজাল্ট",u:"https://bmc-honours-2025-26.vercel.app/",d:"NU অনার্স ভর্তির সাপোর্ট ওয়েবসাইট।",
+ x:"ভর্তি তথ্য, রেজিস্ট্রেশন (অ্যাডমিন অনুমোদনসহ) ও শিক্ষার্থীদের সহায়তার সাইট।",
+ extra:[["Honours 2025-26 পেজ","https://bmc-honours-2025-26.vercel.app/honours-2025-26"],["Degree 2025-26 পেজ","https://bmc-honours-2025-26.vercel.app/degree-2025-26"],["আগের সংস্করণ","https://bmc-honours-2026.vercel.app/"]]},
+{n:"Admission — bmcollege.site",c:"ভর্তি ও রেজাল্ট",u:"https://admission.bmcollege.site",d:"BM College ভর্তি পোর্টাল (কাস্টম ডোমেইন)।",
+ x:"অনার্স, ডিগ্রি ও মাস্টার্স ভর্তির তথ্য ও সার্চ সুবিধা।",
+ extra:[["মাস্টার্স","https://admission.bmcollege.site/masters/"],["ডিগ্রি","https://admission.bmcollege.site/degree/"]]},
+{n:"NU Admission Support (আগের)",c:"ভর্তি ও রেজাল্ট",u:"https://admission-nu25.vercel.app",d:"জাতীয় বিশ্ববিদ্যালয় ভর্তি সহায়তার প্রথম সাইট।",
+ x:"NU ভর্তিচ্ছুদের জন্য বানানো প্রাথমিক সাপোর্ট ওয়েবসাইট।"},
+{n:"BM College রেজাল্ট 2025",c:"ভর্তি ও রেজাল্ট",u:"https://mhasanm828.github.io/bm-college-results-2025/",d:"অনার্স ১ম বর্ষ ২০২৫ — ২২ বিষয়ের সব রেজাল্ট।",
+ x:"মোট ৬,৭১৩ জন শিক্ষার্থীর রেজাল্ট, বিষয় অনুযায়ী আলাদা পেজে।",
+ extra:[["মেরিট লিস্ট","https://mhasanm828.github.io/bm-college-results-2025/merit-list/"],["সার্চ পেজ","https://mhasanm828.github.io/bm-college-results-2025/search.html"]]},
+{n:"রেজাল্ট সার্চ — result.bmcollege.site",c:"ভর্তি ও রেজাল্ট",u:"https://result.bmcollege.site/",d:"রোল/রেজিস্ট্রেশন দিয়ে রেজাল্ট খোঁজা।",
+ x:"অনার্স ১ম বর্ষ ২০২৫-এর রেজাল্ট কার্ড — GPA, মেরিট র‍্যাংক ও পত্রভিত্তিক গ্রেডসহ। NU অফিসিয়াল ফরম্যাটে প্রিন্ট/PDF সুবিধা।",
+ extra:[["Vercel লিংক","https://bm-college-results-search.vercel.app"]]},
+{n:"Ha-Mim ভর্তি — LHRSC",c:"ভর্তি ও রেজাল্ট",u:"https://lhrsc.vercel.app/",d:"লালমোহন হা-মীম স্কুল অ্যান্ড কলেজের ভর্তি সাইট।",
+ x:"২০২৭ ভর্তি ক্যাম্পেইনের ওয়েবসাইট — অধ্যক্ষের বাণী ও ভর্তির তথ্য।",
+ extra:[["GitHub Pages সংস্করণ","https://mhasanm828.github.io/ha-mim-admission/"]]},
+
+/* NU টুলস */
+{n:"NU College Directory",c:"NU টুলস",u:"https://hasan-nu-clg-directory.vercel.app/",d:"জাতীয় বিশ্ববিদ্যালয়ের কলেজ ডিরেক্টরি।",
+ x:"কলেজ কোড দিয়ে কলেজের তথ্য ও কোর্স দেখা যায়।"},
+{n:"NU Admit Card",c:"NU টুলস",u:"https://nu-admit-card.vercel.app",d:"NU এডমিট কার্ড দেখার অ্যাপ।",
+ x:"লগইন করে কলেজ কোড, বিষয় ও বছর অনুযায়ী এডমিট কার্ড খোঁজা যায়।"},
+{n:"NU Incourse Candidates",c:"NU টুলস",u:"https://nu-incourse-candidates.vercel.app",d:"ইনকোর্স পরীক্ষার সম্ভাব্য প্রার্থীর তালিকা।",
+ x:"NU EMS থেকে ইনকোর্স probable candidates দেখার টুল।"},
+{n:"Incourse Marks Viewer",c:"NU টুলস",u:"https://incourse-marks-viewer-hasan-bmc.vercel.app/",d:"ইনকোর্স নম্বর দেখার টুল।",
+ x:"কলেজভিত্তিক ইনকোর্স মার্কস লিস্ট দেখা যায়।"},
+{n:"Incourse Mark Submit",c:"NU টুলস",u:"https://incourse-mark-submit-hasan-bmc.vercel.app/",d:"ইনকোর্স নম্বর সাবমিট করার টুল।",
+ x:"NU EMS-এ ইনকোর্স নম্বর এন্ট্রি/সাবমিটের জন্য বানানো টুল।",
+ extra:[["বিকল্প লিংক","https://incourse-mark-submit.vercel.app"],["Incourse Portal","https://incourse-portal-gbbs-projects.vercel.app/"],["Incourse Cancel","https://incourse-cancel-gbbs-projects.vercel.app/"]]},
+{n:"Incourse Marks Download",c:"NU টুলস",u:"https://mhasanm828.github.io/incourse-marks-download/",d:"ইনকোর্স নম্বর ডাউনলোডের পেজ।",
+ x:"GitHub Pages-এ হোস্ট করা ইনকোর্স মার্কস ডাউনলোড টুল।"},
+{n:"Student Info Search",c:"NU টুলস",u:"https://student-info-search-hasan-bmc.vercel.app/",d:"শিক্ষার্থীর তথ্য খোঁজার টুল।",
+ x:"NU শিক্ষার্থীর তথ্য সার্চ করার জন্য বানানো টুল।"},
+{n:"NU CGPA Calculator",c:"NU টুলস",u:"https://nu-cgpa-calculator-hasan-bmc.vercel.app/",d:"জাতীয় বিশ্ববিদ্যালয়ের CGPA হিসাব।",
+ x:"বর্ষভিত্তিক GPA থেকে মোট CGPA বের করার ক্যালকুলেটর।",
+ extra:[["বিকল্প সংস্করণ","https://nu-cgpa-calculator-ten.vercel.app/"],["আরেকটি সংস্করণ","https://hasanscgcalculator.vercel.app/"]]},
+{n:"Board Result Agent",c:"NU টুলস",u:"https://board-result-agent-hasan-bmc.vercel.app",d:"শিক্ষা বোর্ডের রেজাল্ট দেখার টুল।",
+ x:"SSC/HSC বোর্ড রেজাল্ট খোঁজার এজেন্ট টুল।"},
+{n:"EMIS EIIN Lookup",c:"NU টুলস",u:"https://emis-eiin-lookup-gbbs-projects.vercel.app/",d:"EIIN দিয়ে শিক্ষক/প্রতিষ্ঠানের তথ্য খোঁজা।",
+ x:"EMIS ডেটা থেকে EIIN অনুযায়ী শিক্ষকদের তথ্য লুকআপ করার অ্যাপ।",
+ extra:[["EMIS অ্যাপ","https://emis-gbbs-projects.vercel.app"]]},
+{n:"UBRN Agent",c:"NU টুলস",u:"https://ubrn-agent-hasan-bmc.vercel.app",d:"জন্ম নিবন্ধন (UBRN) যাচাই টুল।",
+ x:"BDRIS জন্ম নিবন্ধন নম্বর যাচাইয়ে সহায়তার টুল।"},
+{n:"Tools — Link Opener ও HSC Result",c:"NU টুলস",u:"https://mhasanm828.github.io/Tools/link-opener/",d:"GitHub Pages-এর ছোট টুলস সংগ্রহ।",
+ x:"লিংক ওপেনারসহ ছোট ছোট ইউটিলিটি টুল।",
+ extra:[["HSC Result টুল","https://mhasanm828.github.io/Tools/hsc-result/"]]},
+
+/* অন্যান্য প্রজেক্ট */
+{n:"AppForge / Hasan APK Build",c:"অন্যান্য প্রজেক্ট",u:"https://hasanapkbuild.vercel.app",d:"ওয়েবসাইট থেকে APK বানানোর টুল।",
+ x:"AppForge প্রজেক্ট — ওয়েব অ্যাপকে অ্যান্ড্রয়েড APK-তে রূপ দেওয়ার টুল।",
+ extra:[["AppForge লিংক","https://appforge-gbbs-projects.vercel.app"]]},
+{n:"ShowScope",c:"অন্যান্য প্রজেক্ট",u:"https://showscope.vercel.app",d:"TV শো খোঁজার অ্যাপ (TVmaze API)।",
+ x:"জনপ্রিয় শো ব্রাউজ, সার্চ ও ওয়াচলিস্ট সুবিধাসহ TV-show সার্চ অ্যাপ।"},
+{n:"SalonBook",c:"অন্যান্য প্রজেক্ট",u:"https://salonbook-client-sigma.vercel.app",d:"সেলুন অ্যাপয়েন্টমেন্ট বুকিং প্ল্যাটফর্ম।",
+ x:"Next.js/TypeScript ক্লায়েন্ট ও Express সার্ভার দিয়ে বানানো সেলুন বুকিং অ্যাপ (অ্যাসাইনমেন্ট প্রজেক্ট)।",
+ extra:[["সার্ভার","https://salonbook-server-nu.vercel.app"]]},
+{n:"Family Card অ্যাপ",c:"অন্যান্য প্রজেক্ট",u:"https://family-crd.vercel.app/",d:"ফ্যামিলি কার্ড সংক্রান্ত ওয়েব অ্যাপ।",
+ x:"লগইন/অ্যাডমিনসহ ফ্যামিলি কার্ডের তথ্য ও রেজি-কার্ড সুবিধা।",
+ extra:[["সার্চ","https://family-crd.vercel.app/search"],["রেজি-কার্ড","https://family-crd.vercel.app/regicard"]]},
+{n:"CV Maker",c:"অন্যান্য প্রজেক্ট",u:"https://cv-maker-hasan-bmc.vercel.app",d:"অনলাইনে CV বানানোর টুল।",
+ x:"তথ্য দিয়ে সহজে CV তৈরি করার ওয়েব টুল।"},
+{n:"MCQ Exam",c:"অন্যান্য প্রজেক্ট",u:"https://mcq-prototype-hasan-bmc.vercel.app/",d:"MCQ পরীক্ষার প্র্যাকটিস অ্যাপ।",
+ x:"বিষয়ভিত্তিক MCQ প্রশ্ন ও ফলাফলের হিসাবসহ প্র্যাকটিস অ্যাপ।"}
+];
+
+var grid=document.getElementById('grid'), filtersEl=document.getElementById('filters'),
+    searchEl=document.getElementById('search'), emptyEl=document.getElementById('empty');
+var bn=function(n){return String(n).replace(/\d/g,function(d){return "০১২৩৪৫৬৭৮৯"[d];});};
+document.getElementById('count').textContent=bn(SITES.length);
+
+var cats=["সব"]; SITES.forEach(function(s){if(cats.indexOf(s.c)<0)cats.push(s.c);});
+var active="সব";
+cats.forEach(function(c){
+  var b=document.createElement('button'); b.textContent=c;
+  if(c==="সব")b.className="on";
+  b.onclick=function(){active=c;
+    filtersEl.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);});
+    render();};
+  filtersEl.appendChild(b);
+});
+
+function render(){
+  var q=searchEl.value.trim().toLowerCase(), shown=0;
+  grid.innerHTML="";
+  SITES.forEach(function(s){
+    if(active!=="সব"&&s.c!==active)return;
+    if(q&&(s.n+" "+s.u+" "+s.d).toLowerCase().indexOf(q)<0)return;
+    shown++;
+    var card=document.createElement('article'); card.className="card";
+    var extra="";
+    if(s.extra){extra="<ul>"+s.extra.map(function(e){
+      return '<li><a href="'+e[1]+'" target="_blank" rel="noopener">'+e[0]+"</a></li>";}).join("")+"</ul>";}
+    card.innerHTML='<span class="tag">'+s.c+'</span><h2>'+s.n+'</h2>'+
+      '<p class="desc">'+s.d+'</p><span class="url">'+s.u.replace("https://","").replace("http://","")+'</span>'+
+      '<div class="actions"><a class="open" href="'+s.u+'" target="_blank" rel="noopener">ওয়েবসাইট খুলুন ↗</a>'+
+      '<button class="details-btn" type="button" aria-expanded="false">বিস্তারিত ▾</button></div>'+
+      '<div class="details"><p>'+s.x+'</p>'+extra+'</div>';
+    var btn=card.querySelector('.details-btn'), det=card.querySelector('.details');
+    btn.onclick=function(){
+      var open=det.classList.toggle('show');
+      btn.setAttribute('aria-expanded',open);
+      btn.textContent=open?"বিস্তারিত বন্ধ করুন ▴":"বিস্তারিত ▾";
+    };
+    grid.appendChild(card);
+  });
+  emptyEl.style.display=shown?"none":"block";
+}
+searchEl.addEventListener('input',render);
+render();
+</script>
+</body>
+</html>
